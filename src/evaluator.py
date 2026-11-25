@@ -5,9 +5,8 @@ import logging
 import re
 from typing import Any, Optional
 
-from google import genai
-
 from src.config import settings
+from src.generator import call_llm
 
 logger = logging.getLogger(__name__)
 
@@ -21,16 +20,25 @@ def _keyword_overlap(text_a: str, text_b: str) -> float:
 
 
 class RAGEvaluator:
-    """Evaluates RAG outputs using LLM-as-a-Judge (Gemini) with heuristic fallback."""
+    """Evaluates RAG outputs using LLM-as-a-Judge (OpenRouter/Gemini) with heuristic fallback."""
 
     def __init__(
         self,
+        provider: str = "openrouter",
         api_key: Optional[str] = None,
         model_name: Optional[str] = None,
     ) -> None:
-        self.api_key = (api_key or settings.gemini_api_key).strip()
-        self.model_name = model_name or settings.llm_model
-        self._client = genai.Client(api_key=self.api_key) if self.api_key else None
+        self.provider = provider.lower().strip()
+        if self.provider == "openrouter":
+            self.api_key = (api_key if api_key is not None else settings.openrouter_api_key).strip()
+            self.model_name = model_name or settings.openrouter_model
+        else:
+            self.api_key = (api_key if api_key is not None else settings.gemini_api_key).strip()
+            self.model_name = model_name or settings.gemini_model
+
+    @property
+    def is_configured(self) -> bool:
+        return bool(self.api_key and not self.api_key.startswith("your_"))
 
     def _heuristic_eval(
         self,
@@ -61,7 +69,7 @@ class RAGEvaluator:
             "answer_relevance": answer_relevance,
             "overall_score": overall,
             "method": "heuristic",
-            "reasoning": "Computed via lexical overlap (configure GEMINI_API_KEY for LLM-as-a-Judge).",
+            "reasoning": "Computed via lexical overlap (add an API key for LLM-as-a-Judge).",
         }
 
     def evaluate(
@@ -72,7 +80,7 @@ class RAGEvaluator:
         use_llm_judge: bool = True,
     ) -> dict[str, Any]:
         """Score a RAG response on Context Precision, Faithfulness, and Answer Relevance (0-1)."""
-        if not use_llm_judge or not self._client or not contexts:
+        if not use_llm_judge or not self.is_configured or not contexts:
             return self._heuristic_eval(query, answer, contexts)
 
         context_block = "\n---\n".join(c.get("text", "") for c in contexts)
@@ -90,11 +98,12 @@ class RAGEvaluator:
         )
 
         try:
-            response = self._client.models.generate_content(
-                model=self.model_name,
-                contents=prompt,
+            raw = call_llm(
+                prompt=prompt,
+                provider=self.provider,
+                api_key=self.api_key,
+                model_name=self.model_name,
             )
-            raw = (response.text or "").strip()
             match = re.search(r"\{.*\}", raw, re.DOTALL)
             if not match:
                 return self._heuristic_eval(query, answer, contexts)
@@ -109,7 +118,7 @@ class RAGEvaluator:
                 "faithfulness": faith,
                 "answer_relevance": rel,
                 "overall_score": overall,
-                "method": "llm_judge",
+                "method": f"llm_judge ({self.provider})",
                 "reasoning": str(parsed.get("reasoning", "")),
             }
         except Exception as exc:

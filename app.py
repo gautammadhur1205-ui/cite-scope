@@ -47,12 +47,28 @@ retriever = HybridRetriever(vector_store)
 # --- Sidebar ---
 with st.sidebar:
     st.title("⚙️ RAG Configuration")
-    api_key_input = st.text_input(
-        "Gemini API Key",
-        value=settings.gemini_api_key,
-        type="password",
-        help="Optional for retrieval/chunking; required for Gemini LLM generation & LLM-as-a-Judge.",
-    )
+    llm_provider = st.selectbox("LLM Provider", ["openrouter", "gemini"], index=0)
+    if llm_provider == "openrouter":
+        api_key_input = st.text_input(
+            "OpenRouter API Key",
+            value=settings.openrouter_api_key,
+            type="password",
+            help="Get a key at https://openrouter.ai/keys",
+        )
+        model_input = st.text_input(
+            "OpenRouter Model",
+            value=settings.openrouter_model,
+            help="e.g., openrouter/auto, google/gemini-2.0-flash-001, meta-llama/llama-3.3-70b-instruct:free",
+        )
+    else:
+        api_key_input = st.text_input(
+            "Gemini API Key",
+            value=settings.gemini_api_key,
+            type="password",
+            help="Get a key at https://aistudio.google.com/apikey",
+        )
+        model_input = st.text_input("Gemini Model", value=settings.gemini_model)
+
     retrieval_mode = st.selectbox("Retrieval Mode", ["hybrid", "vector", "bm25"], index=0)
     top_k = st.slider("Top-K Chunks", min_value=1, max_value=10, value=4)
     source_filter = st.selectbox("Metadata Filter (Source Type)", ["All", "pdf", "web", "csv", "text"])
@@ -67,8 +83,8 @@ with st.sidebar:
         st.success("Vector store cleared.")
         st.rerun()
 
-generator = RAGGenerator(api_key=api_key_input)
-evaluator = RAGEvaluator(api_key=api_key_input)
+generator = RAGGenerator(provider=llm_provider, api_key=api_key_input, model_name=model_input)
+evaluator = RAGEvaluator(provider=llm_provider, api_key=api_key_input, model_name=model_input)
 
 st.title("📚 Multi-Source RAG with Evaluation Dashboard")
 st.caption("Ingest PDFs, Web Pages, CSVs, and Text • Compare Chunking Strategies • Hybrid Search (BM25 + Vector) • Measure RAG Quality")
@@ -87,7 +103,7 @@ with tab_ask:
     with col_ask:
         run_query = st.button("🔍 Retrieve & Answer", type="primary", use_container_width=True)
     with col_judge:
-        use_llm_judge = st.checkbox("Use Gemini LLM-as-a-Judge for evaluation", value=generator.is_configured)
+        use_llm_judge = st.checkbox("Use LLM-as-a-Judge for evaluation", value=generator.is_configured)
 
     if run_query and query.strip():
         where_filter = None if source_filter == "All" else {"source_type": source_filter}

@@ -43,7 +43,7 @@ def test_compare_chunking_strategies():
 
 
 def test_heuristic_evaluator():
-    evaluator = RAGEvaluator(api_key="")
+    evaluator = RAGEvaluator(provider="openrouter", api_key="")
     contexts = [{"text": "Hybrid search combines BM25 lexical matching with dense vector similarity."}]
     scores = evaluator.evaluate(
         query="What does hybrid search combine?",

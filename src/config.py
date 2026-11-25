@@ -11,8 +11,10 @@ load_dotenv()
 class Settings:
     """Central configuration for the RAG pipeline."""
 
+    openrouter_api_key: str = os.getenv("OPENROUTER_API_KEY", "")
+    openrouter_model: str = os.getenv("OPENROUTER_MODEL", "openrouter/auto")
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
-    llm_model: str = os.getenv("LLM_MODEL", "gemini-2.5-flash")
+    gemini_model: str = os.getenv("LLM_MODEL", "gemini-2.5-flash")
     embedding_model: str = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
     chroma_persist_dir: str = os.getenv("CHROMA_PERSIST_DIR", "./chroma_db")
     collection_name: str = os.getenv("CHROMA_COLLECTION", "multi_source_rag")
