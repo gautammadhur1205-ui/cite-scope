@@ -1,5 +1,9 @@
 # 🔍 CiteScope — Multi-Source RAG with Evaluation Dashboard
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-cite--scope.onrender.com-brightgreen?style=for-the-badge)](https://cite-scope.onrender.com)
+
+> **Live App:** https://cite-scope.onrender.com
+
 An end-to-end **Retrieval-Augmented Generation (RAG)** system that ingests multiple data sources (PDF, Web URLs, CSV, Text/Markdown), compares three chunking strategies, performs **Hybrid Search (BM25 + Dense Vector Similarity with Reciprocal Rank Fusion)** over **ChromaDB**, generates cited answers with **Google Gemini**, and tracks **RAG evaluation metrics** on a live dashboard.
 
 ---
