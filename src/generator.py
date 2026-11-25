@@ -30,8 +30,8 @@ def call_llm(
             headers={
                 "Authorization": f"Bearer {key}",
                 "Content-Type": "application/json",
-                "HTTP-Referer": "https://github.com/multi-source-rag-eval",
-                "X-Title": "Multi-Source RAG Eval",
+                "HTTP-Referer": "https://github.com/cite-scope",
+                "X-Title": "CiteScope",
             },
             json={
                 "model": model,

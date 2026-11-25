@@ -1,4 +1,4 @@
-# 📚 Multi-Source RAG with Evaluation Dashboard
+# 🔍 CiteScope — Multi-Source RAG with Evaluation Dashboard
 
 An end-to-end **Retrieval-Augmented Generation (RAG)** system that ingests multiple data sources (PDF, Web URLs, CSV, Text/Markdown), compares three chunking strategies, performs **Hybrid Search (BM25 + Dense Vector Similarity with Reciprocal Rank Fusion)** over **ChromaDB**, generates cited answers with **Google Gemini**, and tracks **RAG evaluation metrics** on a live dashboard.
 

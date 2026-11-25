@@ -15,8 +15,8 @@ from src.retriever import HybridRetriever
 from src.vector_store import VectorStore
 
 st.set_page_config(
-    page_title="Multi-Source RAG & Eval Dashboard",
-    page_icon="📚",
+    page_title="CiteScope — Multi-Source RAG & Eval",
+    page_icon="🔍",
     layout="wide",
 )
 
@@ -86,7 +86,7 @@ with st.sidebar:
 generator = RAGGenerator(provider=llm_provider, api_key=api_key_input, model_name=model_input)
 evaluator = RAGEvaluator(provider=llm_provider, api_key=api_key_input, model_name=model_input)
 
-st.title("📚 Multi-Source RAG with Evaluation Dashboard")
+st.title("🔍 CiteScope — Multi-Source RAG & Evaluation Dashboard")
 st.caption("Ingest PDFs, Web Pages, CSVs, and Text • Compare Chunking Strategies • Hybrid Search (BM25 + Vector) • Measure RAG Quality")
 
 tab_ask, tab_ingest, tab_chunk_lab, tab_eval = st.tabs(
