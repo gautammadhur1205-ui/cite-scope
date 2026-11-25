@@ -1,0 +1,14 @@
+Retrieval-Augmented Generation (RAG) combines information retrieval with large language model generation.
+Instead of relying solely on parametric memory, a RAG system fetches relevant context from an external knowledge base at query time.
+
+Chunking is one of the most impactful design choices in a RAG pipeline.
+Fixed-size chunking splits text into uniform character windows, which is fast but can cut sentences in half.
+Recursive chunking respects paragraph and sentence boundaries before falling back to smaller separators.
+Semantic chunking groups consecutive sentences whose embeddings share high cosine similarity, keeping topically coherent units together.
+
+Hybrid search improves retrieval recall by combining dense vector similarity with sparse lexical matching such as BM25.
+Vector search captures semantic meaning and paraphrases, while BM25 excels at exact keyword, acronym, and identifier matches.
+Reciprocal Rank Fusion (RRF) merges ranked lists from both retrievers without requiring score normalization.
+
+Evaluating a RAG pipeline requires measuring both retrieval quality and generation quality.
+Key metrics include Context Precision (are retrieved chunks relevant?), Faithfulness (is the answer grounded in the context without hallucination?), and Answer Relevance (does the answer address the user's question?).
