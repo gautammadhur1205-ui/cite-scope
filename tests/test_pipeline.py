@@ -2,8 +2,11 @@
 
 import hashlib
 from src.chunking import compare_chunking_strategies, fixed_chunking, recursive_chunking, semantic_chunking
+from src.embeddings import EmbeddingModel
 from src.evaluator import RAGEvaluator
 from src.ingestion import Document, load_text
+from src.retriever import HybridRetriever
+from src.vector_store import VectorStore
 
 
 def _mock_embed(texts: list[str]) -> list[list[float]]:
@@ -55,3 +58,16 @@ def test_heuristic_evaluator():
     assert 0.0 <= scores["context_precision"] <= 1.0
     assert 0.0 <= scores["faithfulness"] <= 1.0
     assert 0.0 <= scores["answer_relevance"] <= 1.0
+
+
+def test_end_to_end_lightweight_retrieval():
+    docs = load_text("sample_docs/sample_ai_notes.txt", filename="sample_ai_notes.txt")
+    chunks = recursive_chunking(docs, chunk_size=250, chunk_overlap=50)
+    store = VectorStore(in_memory=True, embedder=EmbeddingModel(backend="lightweight"))
+    added = store.add_chunks(chunks, batch_size=50)
+    assert added == len(chunks)
+
+    retriever = HybridRetriever(store)
+    results, latency_ms = retriever.retrieve("How does hybrid search work?", top_k=3, mode="hybrid")
+    assert len(results) > 0
+    assert latency_ms >= 0

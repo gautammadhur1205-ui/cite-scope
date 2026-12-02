@@ -35,25 +35,28 @@ class VectorStore:
             metadata={"hnsw:space": "cosine"},
         )
 
-    def add_chunks(self, chunks: list[Chunk]) -> int:
-        """Embed and upsert chunks into ChromaDB."""
+    def add_chunks(self, chunks: list[Chunk], batch_size: int = 100) -> int:
+        """Embed and upsert chunks into ChromaDB in memory-safe batches."""
         if not chunks:
             return 0
 
-        texts = [c.text for c in chunks]
-        ids = [c.chunk_id for c in chunks]
-        metadatas = [
-            {k: (v if isinstance(v, (str, int, float, bool)) else str(v)) for k, v in c.metadata.items()}
-            for c in chunks
-        ]
-        embeddings = self.embedder.embed_texts(texts)
+        for start in range(0, len(chunks), batch_size):
+            batch = chunks[start : start + batch_size]
+            texts = [c.text for c in batch]
+            ids = [c.chunk_id for c in batch]
+            metadatas = [
+                {k: (v if isinstance(v, (str, int, float, bool)) else str(v)) for k, v in c.metadata.items()}
+                for c in batch
+            ]
+            embeddings = self.embedder.embed_texts(texts)
 
-        self.collection.upsert(
-            ids=ids,
-            documents=texts,
-            embeddings=embeddings,
-            metadatas=metadatas,
-        )
+            self.collection.upsert(
+                ids=ids,
+                documents=texts,
+                embeddings=embeddings,
+                metadatas=metadatas,
+            )
+
         logger.info("Upserted %d chunks into '%s'", len(chunks), self.collection_name)
         return len(chunks)
 
