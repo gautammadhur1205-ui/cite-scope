@@ -109,7 +109,7 @@ class RAGGenerator:
 
         if not self.is_configured:
             fallback_answer = (
-                f"⚠️ **{self.provider.upper()} API key is not configured.** Showing top retrieved context instead:\n\n"
+                f"**{self.provider.upper()} API key not configured.** Displaying top retrieved context passages:\n\n"
                 + "\n\n".join(formatted_contexts[:2])
             )
             return {
